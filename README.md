@@ -40,7 +40,7 @@ The **Origin Server Protection & Caching** market is estimated at **$8–12B ann
 
 ## 🛠️ Open-Source GitHub Projects
 
-| Project | ⭐ Stars | Description |
+| Project | ⭐ GitHub_Stars | Description |
 |---------|--------|-------------|
 | **[Caddy](https://github.com/caddyserver/caddy)** | [![Stars](https://img.shields.io/github/stars/caddyserver/caddy?style=social)](https://github.com/caddyserver/caddy/stargazers) | 80,189 ⭐ Fast, extensible multi-platform HTTP/1-2-3 web server with automatic HTTPS. Reverse proxy with caching via `caddy-cache` plugin. |
 | **[Traefik](https://github.com/traefik/traefik)** | [![Stars](https://img.shields.io/github/stars/traefik/traefik?style=social)](https://github.com/traefik/traefik/stargazers) | 65,992 ⭐ Cloud-native application proxy. Built-in caching middleware, Kubernetes Ingress, Let's Encrypt, metrics. |
@@ -52,7 +52,7 @@ The **Origin Server Protection & Caching** market is estimated at **$8–12B ann
 | **[Apache Traffic Server](https://github.com/apache/trafficserver)** | [![Stars](https://img.shields.io/github/stars/apache/trafficserver?style=social)](https://github.com/apache/trafficserver/stargazers) | 2,005 ⭐ Caching proxy & CDN origin server. Large-scale caching hierarchies, HTTP/1.1 & HTTP/2. Higher config complexity. |
 | **[Squid Cache](https://github.com/squid-cache/squid)** | [![Stars](https://img.shields.io/github/stars/squid-cache/squid?style=social)](https://github.com/squid-cache/squid/stargazers) | 3,188 ⭐ Established caching proxy with hierarchy support (ICP/HTCP). Widely deployed, older architecture. |
 
-> **Star counts fetched Dec 2024**. Sorted by stars descending. Badges link to each repo's stargazers page.
+> **Stars_Counts fetched Dec 2024**. Sorted by GitHub_Stars descending. Badges link to each repo's stargazers page.
 
 ---
 
@@ -75,7 +75,7 @@ The **Origin Server Protection & Caching** market is estimated at **$8–12B ann
 
 1. **Fork** the repo.
 2. **Add/edit** entries in `README.md` (follow existing table format).
-3. **Include**: Name, link, 1–2 sentence description, SaaS vs open-source, pricing/free tier (for SaaS), stars (for OSS).
+3. **Include**: Name, link, 1–2 sentence description, SaaS vs open-source, pricing/free tier (for SaaS), GitHub_Stars (for OSS).
 4. **Submit PR** with a short explanation.
 
 ⭐ **Star the repo** if you find it useful!
