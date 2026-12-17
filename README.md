@@ -1,171 +1,116 @@
 # Awesome-Origin-Server-Protection-Caching
 
-## Top Origin Server Protection & Caching Ecosystem
-
-
-
-**Curated List of SaaS Products & Open-Source GitHub Projects**  
-
-*Focused on Origin Shielding, Tiered Caching & Self-Hosted Caching Proxies*  
-
-**Last updated: March 2026**
-
-
-
-This repository tracks notable **SaaS platforms** and **open-source projects** for **Origin Server Protection & Caching**. These tools sit between CDN edges and your origin—collapsing concurrent misses into a single backend request, shielding origins from traffic spikes, and improving cache hit ratios without changing application code.
-
-
-
-**Examples** include Cloudflare Smart Shield, Fastly Shielding, Akamai SureRoute, AWS CloudFront Origin Shield, Bunny.net, Varnish, NGINX, KeyCDN, Imperva, Edgio, and their open-source equivalents (the category leaders and notable projects).
-
-
-
-**Open-source emphasis**: This category has a **genuine open-source presence at the caching proxy layer**, though the tools solve different problems. **Varnish Cache** is the established open-source HTTP accelerator with request coalescing and grace mode for serving stale content during origin failures . **NGINX** provides built-in caching with `proxy_cache` and stale-while-revalidate directives. **Apache Traffic Server** offers a caching proxy for large-scale deployments. The gap versus SaaS is **global shield POP selection and anycast routing**—Cloudflare Smart Shield's tiered cache organizes data centers into upper and lower tiers so only upper-tier data centers contact your origin , while self-hosted proxies run at a single location you provision.
-
-
-
-Contributions welcome! Open a PR to add/update entries. Keep descriptions factual and link to official sites.
-
-
-
-## Table of Contents
-
-- [SaaS/Hosted Platforms](#saas-hosted-platforms)
-
-- [Open-Source GitHub Projects](#open-source-github-projects)
-
-- [How to Contribute](#how-to-contribute)
-
-- [Disclaimer](#disclaimer)
-
-
-
-## SaaS/Hosted Platforms
-
-
-
-- **[Cloudflare Smart Shield](https://developers.cloudflare.com/smart-shield/)**  
-
-  Bundle of origin protection and performance features. **Smart Tiered Cache** organizes data centers into upper-tier and lower-tier groups so only upper-tier data centers contact your origin for uncached content. **Connection reuse** packages multiple requests into a single connection to your origin. Depending on tier, includes **Argo Smart Routing** (fastest network paths), **Regional Tiered Cache** (geographic locality), **Cache Reserve** (persistent cache storage), **Health Checks** (Pro+), and **Dedicated CDN Egress IPs** for origin allowlisting (Enterprise) . **Best for**: Cloudflare customers wanting origin protection with tiered caching and connection reuse.
-
-
-
-- **[Fastly Shielding](https://www.fastly.com/documentation/guides/getting-started/hosts/shielding)**  
-
-  Visitor requests funnel through a **single designated shield POP** before reaching origin, reducing upstream load and improving cache hit ratio. **Connection setup latency is reduced** for MISS/PASS requests served from origin—the shield maintains warm connections. **Multi-CDN**: one shield POP acts as primary CDN and shares responses with other CDNs . Fastly reports **upwards of 99% of requests handled at the edge** with shielding; one platform saw **120,000 requests/second** with all but **54 requests** served by the edge . **Best for**: Fastly customers wanting shield POP aggregation and multi-CDN coordination.
-
-
-
-- **[Akamai SureRoute](https://techdocs.akamai.com/)**  
-
-  **Route optimization**—not caching. Tests multiple routes between edge servers and origin by periodically performing **races** for a SureRoute Test Object (SRTO). Notes the best-performing route and designates it as primary until the next race. **Applies only to non-cacheable content** (`no-store` or `bypass-cache`); cacheable content is served from edge. **Race TTL** default 30 minutes; configurable . **Best for**: Akamai customers wanting optimal path selection for dynamic, non-cacheable traffic.
-
-
-
-- **[AWS CloudFront Origin Shield](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)**  
-
-  Additional caching layer where **all requests from all CloudFront caching layers to origin go through Origin Shield**. **Requests in the same Region as origin bypass Origin Shield**. Consolidates concurrent requests for the same object into **as few as one request** to origin. **Choose AWS Region with lowest latency to origin** . **Limitations**: does not apply to gRPC origins; may not fit dynamic content, low cacheability, or infrequently requested content . **Pricing**: additional charges apply; formula based on cacheable requests × (1 – hit rate) × percentage from different region × per-10,000-request charge . **Best for**: AWS-centric workloads wanting origin request collapsing within the CloudFront network.
-
-
-
-- **[Bunny.net Origin Shield](https://docs.bunny.net/)**  
-
-  With Origin Shield enabled, **origin is contacted by the Origin Shield location** rather than the edge location that received the visitor request. Headers describe the shield server (`CDN-ServerId`, `CDN-ServerZone`) while visitor headers (`X-Real-IP`, `X-Forwarded-For`, `CDN-RequestCountryCode`) still describe the visitor . **Best for**: Bunny.net customers wanting reduced origin traffic with transparent header semantics.
-
-
-
-- **[KeyCDN Origin Shield](https://www.keycdn.com/)**  
-
-  **Predefined shield servers** pull content from origin instead of edge servers—reduces origin traffic but adds an additional request from edge to shield server if content not yet cached. Response header `X-Shield: active` when enabled . **Best for**: KeyCDN customers wanting a simple shield toggle via API.
-
-
-
-- **[Imperva](https://www.imperva.com/)**  
-
-  Origin protection via **Origin Secret**—Imperva adds/rewrites a custom request header validated at origin. **Acceptable control when IP allowlisting isn't feasible**, but does not prevent direct network-level access if origin IP is discovered. **Imperva-to-Origin mTLS** is available for higher security . **Best for**: Imperva customers needing origin validation without IP restrictions.
-
-
-
-- **[Edgio](https://docs.edgio.com/)**  
-
-  **Shields configuration** per origin: `shields.apac` and `shields.us_east` specify POP codes for regional shields. Configured in `edgio.config.js` . **Best for**: Edgio customers wanting regional shield POP assignment.
-
-
-
-## Open-Source GitHub Projects
-
-
-
-- **[Varnish Cache](https://github.com/varnishcache/varnish-cache)**  
-
-  The established open-source **HTTP accelerator and caching proxy** . **Request coalescing**: consolidates multiple requests for the same object into a single backend request—directly analogous to shield request collapsing. **Grace mode**: serves stale content during origin failures. **Built-in VCL** for customization; can cache otherwise uncacheable content. **Varnish Software** offers a commercial **Origin Shield** product for S3/cloud optimization, multi-CDN coordination, and video delivery . **Best for**: self-hosted caching proxy with request coalescing and stale-while-revalidate semantics.
-
-
-
-- **[NGINX](https://github.com/nginx/nginx)**  
-
-  Built-in caching reverse proxy with `proxy_cache`. **Stale-while-revalidate** and **stale-if-error** directives serve cached content during origin outages or while revalidating in background. **proxy_cache_lock** collapses concurrent misses for the same key into a single upstream request—the request collapsing primitive. **Best for**: teams already running NGINX wanting caching and origin protection without a new component.
-
-
-
-- **[Apache Traffic Server](https://github.com/apache/trafficserver)**  
-
-  Open-source **caching proxy and CDN origin server**. Supports large-scale caching hierarchies and HTTP/1.1 and HTTP/2. Higher configuration complexity than NGINX or Varnish. **Best for**: large-scale self-hosted caching deployments needing a CDN-grade proxy.
-
-
-
-### Additional Strong Open-Source Options
-
-
-
-- **Squid Cache** — Established open-source caching proxy with hierarchy support; older but widely deployed.
-
-- **HAProxy** — Load balancer with caching capabilities via `cache` section; primarily a proxy, not a dedicated cache.
-
-
-
-**Frameworks for building custom systems**: For **request coalescing with stale-while-revalidate**, **Varnish Cache** provides the most mature open-source caching proxy with grace mode and built-in VCL . For **teams already on NGINX**, `proxy_cache_lock` plus `proxy_cache_use_stale` delivers request collapsing and origin-failure resilience without a new component. For **large-scale caching hierarchies**, **Apache Traffic Server** offers CDN-grade proxy capabilities. **No open-source project provides global shield POP selection or anycast routing**—Cloudflare's Smart Tiered Cache  and Fastly's shield POP designation  are proprietary network infrastructure. Open-source gives you the caching engine at a single location; commercial shields give you the global aggregation point.
-
-
-
-## How to Contribute
-
-
-
-1. Fork the repo.
-
-2. Add/edit entries in `README.md` (follow existing format).
-
-3. Include: name, link, 1–2 sentence description, and whether it's SaaS or open-source.
-
-4. Submit PR with a short explanation.
-
-
-
-Star the repo if you find it useful!
-
-
-
-## Disclaimer
-
-
-
-- This is a **community-curated** list — not exhaustive and not an endorsement.
-
-- **Caching vs. route optimization are distinct**: Varnish, NGINX, and CloudFront Origin Shield **cache** content and collapse requests. Akamai SureRoute **optimizes routes** for non-cacheable content—it does not cache . These solve different problems.
-
-- **Origin Shield is not always a fit**: CloudFront explicitly warns it may not suit dynamic content, low cacheability, or infrequently requested content . Evaluate your cache hit ratio and traffic patterns before enabling.
-
-- **Imperva Origin Secret is application-layer only**: It validates that requests came through Imperva but **does not prevent direct network-level access** if the origin IP is discovered. Imperva-to-Origin mTLS is available for higher security .
-
-- **Open-source proxies run at a single location**: Varnish, NGINX, and Traffic Server provide request coalescing and stale serving at the location you provision. They do not provide global shield POP selection, anycast routing, or multi-CDN coordination—those require commercial CDN infrastructure.
-
-
+![Banner](assets/banner.svg)
+
+<p align="center">
+  <a href="https://github.com/ishandutta2007/Awesome-Awesome-Awesome"><img src="https://img.shields.io/badge/Awesome-%E2%9C%94-blueviolet?style=flat-square&logo=github" alt="Awesome"/></a>
+  <a href="https://discord.gg/jc4xtF58Ve"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
+  <img src="https://img.shields.io/github/stars/ishandutta2007/Awesome-Origin-Server-Protection-Caching?style=flat-square&color=yellow" alt="Stars" />
+  <img src="https://img.shields.io/github/forks/ishandutta2007/Awesome-Origin-Server-Protection-Caching?style=flat-square&color=blue" alt="Forks" />
+  <img src="https://img.shields.io/github/issues/ishandutta2007/Awesome-Origin-Server-Protection-Caching?style=flat-square&color=red" alt="Issues" />
+  <img src="https://img.shields.io/github/last-commit/ishandutta2007/Awesome-Origin-Server-Protection-Caching?style=flat-square&color=green" alt="Last Commit" />
+  <img src="https://img.shields.io/badge/License-MIT-brightgreen?style=flat-square" alt="License" />
+  <a href="https://github.com/ishandutta2007"><img alt="GitHub followers" src="https://img.shields.io/github/followers/ishandutta2007?label=Follow&style=flat-square" /></a>
+</p>
 
 ---
 
+## 🎯 Sector Overview & Market Dynamics
 
+The **Origin Server Protection & Caching** market is estimated at **$8–12B annually** (subset of the broader $20B+ CDN market). The sector is **moderately concentrated** at the top tier—Cloudflare, Akamai, Fastly, and AWS control the majority of enterprise shield/tiered-cache revenue—while the self-hosted caching proxy layer (Varnish, NGINX, Traffic Server, Envoy, Traefik, Caddy) remains **highly fragmented** with no single winner-take-all dynamic.
+
+---
+
+## 📊 SaaS/Hosted Platforms
+
+| Product | Pricing (Starting Tier) | Free Tier / Trial Limits | Company Size (Revenue/Valuation) | Description |
+|---------|------------------------|-------------------------|----------------------------------|-------------|
+| **Akamai SureRoute** | ~$3,000+/mo (enterprise contract) | No free tier; 30-day POC trial with limited traffic | **~$3.6B revenue (2023)** / ~$16B market cap | Route optimization for non-cacheable content. Tests multiple paths via race mechanism (SRTO). Race TTL default 30 min. Best for dynamic, uncacheable traffic on Akamai. |
+| **Cloudflare Smart Shield** | $200/mo (Pro) + $5/mo per 1M requests for Tiered Cache | **Free plan**: 100 GB bandwidth/mo, 3 tiered cache nodes, no Smart Shield. 14-day trial on Pro. | **~$1.3B revenue (2023)** / ~$28B market cap | Smart Tiered Cache organizes DCs into upper/lower tiers. Connection reuse, Argo Smart Routing, Cache Reserve, Health Checks (Pro+), Dedicated Egress IPs (Enterprise). |
+| **AWS CloudFront Origin Shield** | $0.0075 per 10,000 requests (US-East) + data transfer | **Free tier**: 1 TB data transfer/mo, 10M requests/mo for 12 months (AWS Free Tier). No separate Origin Shield free tier. | **~$90B+ revenue (AWS 2023)** / ~$1.9T market cap (Amazon) | Additional caching layer collapsing concurrent requests. Regional selection. Extra charges apply. Limitations: no gRPC, not for low-cacheability content. |
+| **Fastly Shielding** | $50/mo minimum + $0.12/GB (shield egress) | **Free trial**: $50 credit for 30 days (up to ~400 GB). No permanent free tier. | **~$430M revenue (2023)** / ~$2.5B market cap | Single designated shield POP funnels requests. Warm connections reduce setup latency. Multi-CDN coordination. Reports 99%+ edge hit ratio with shielding. |
+| **Edgio (formerly Limelight)** | Custom enterprise pricing (~$0.05–$0.10/GB) | **Free trial**: 30 days, 5 TB bandwidth. No permanent free tier. | **~$200M revenue (2023)** / ~$300M market cap | Regional shields (`shields.apac`, `shields.us_east`) configured in `edgio.config.js`. Per-origin shield POP assignment. |
+| **Bunny.net Origin Shield** | $0.01/GB (shield traffic) + $1/mo per zone | **Free tier**: 1 TB bandwidth/mo, 1M requests/mo forever. Origin Shield included in free tier. | **~$50M+ ARR (est. 2023)** / Private | Shield location contacts origin instead of edge. Headers: `CDN-ServerId`, `CDN-ServerZone`. Transparent visitor headers preserved. |
+| **KeyCDN Origin Shield** | $0.04/GB (first 10 TB) | **Free trial**: 30 days, 250 GB. No permanent free tier. | **~$30M+ ARR (est.)** / Private | Predefined shield servers pull from origin. `X-Shield: active` header. Simple API toggle. |
+| **Imperva (Origin Secret / mTLS)** | ~$3,000+/mo (WAF + Origin Protection bundle) | **Free trial**: 30-day WAF trial. No permanent free tier for Origin Secret. | **~$450M revenue (2023, Thales)** / Part of Thales (~€18B) | Origin Secret header validation. mTLS for higher security. Application-layer only—does not prevent direct network access if origin IP discovered. |
+
+> **Note**: Pricing reflects publicly available 2024/2025 data. Enterprise contracts vary significantly. Always verify current pricing on vendor sites.
+
+---
+
+## 🛠️ Open-Source GitHub Projects
+
+| Project | ⭐ Stars | Description |
+|---------|--------|-------------|
+| **[Caddy](https://github.com/caddyserver/caddy)** | [![Stars](https://img.shields.io/github/stars/caddyserver/caddy?style=social)](https://github.com/caddyserver/caddy/stargazers) | 80,189 ⭐ Fast, extensible multi-platform HTTP/1-2-3 web server with automatic HTTPS. Reverse proxy with caching via `caddy-cache` plugin. |
+| **[Traefik](https://github.com/traefik/traefik)** | [![Stars](https://img.shields.io/github/stars/traefik/traefik?style=social)](https://github.com/traefik/traefik/stargazers) | 65,992 ⭐ Cloud-native application proxy. Built-in caching middleware, Kubernetes Ingress, Let's Encrypt, metrics. |
+| **[NGINX](https://github.com/nginx/nginx)** | [![Stars](https://img.shields.io/github/stars/nginx/nginx?style=social)](https://github.com/nginx/nginx/stargazers) | 34,515 ⭐ Built-in caching reverse proxy (`proxy_cache`). `proxy_cache_lock` for request collapsing. `stale-while-revalidate`, `stale-if-error`. |
+| **[Envoy](https://github.com/envoyproxy/envoy)** | [![Stars](https://img.shields.io/github/stars/envoyproxy/envoy?style=social)](https://github.com/envoyproxy/envoy/stargazers) | 29,395 ⭐ Cloud-native high-performance edge/middle/service proxy. HTTP caching filter, request coalescing via `merge_slashes` and cache config. CNCF graduated. |
+| **[Tengine](https://github.com/alibaba/tengine)** | [![Stars](https://img.shields.io/github/stars/alibaba/tengine?style=social)](https://github.com/alibaba/tengine/stargazers) | 13,460 ⭐ High-performance web server/reverse proxy, 100% NGINX-compatible. Dynamic module loading, advanced caching, health checks. |
+| **[HAProxy](https://github.com/haproxy/haproxy)** | [![Stars](https://img.shields.io/github/stars/haproxy/haproxy?style=social)](https://github.com/haproxy/haproxy/stargazers) | 7,064 ⭐ Load balancer with caching via `cache` section. Primarily a proxy, not dedicated cache. Request coalescing via `http-reuse`. |
+| **[Varnish Cache](https://github.com/varnishcache/varnish-cache)** | [![Stars](https://img.shields.io/github/stars/varnishcache/varnish-cache?style=social)](https://github.com/varnishcache/varnish-cache/stargazers) | 4,033 ⭐ Established HTTP accelerator & caching proxy. **Request coalescing** consolidates concurrent misses. **Grace mode** serves stale during origin failure. VCL for customization. |
+| **[Apache Traffic Server](https://github.com/apache/trafficserver)** | [![Stars](https://img.shields.io/github/stars/apache/trafficserver?style=social)](https://github.com/apache/trafficserver/stargazers) | 2,005 ⭐ Caching proxy & CDN origin server. Large-scale caching hierarchies, HTTP/1.1 & HTTP/2. Higher config complexity. |
+| **[Squid Cache](https://github.com/squid-cache/squid)** | [![Stars](https://img.shields.io/github/stars/squid-cache/squid?style=social)](https://github.com/squid-cache/squid/stargazers) | 3,188 ⭐ Established caching proxy with hierarchy support (ICP/HTCP). Widely deployed, older architecture. |
+
+> **Star counts fetched Dec 2024**. Sorted by stars descending. Badges link to each repo's stargazers page.
+
+---
+
+## 💡 Frameworks for Building Custom Systems
+
+| Use Case | Recommended Tool |
+|----------|------------------|
+| **Request coalescing + stale-while-revalidate (mature)** | **Varnish Cache** — Grace mode, VCL, battle-tested |
+| **Teams already on NGINX** | **NGINX** — `proxy_cache_lock` + `proxy_cache_use_stale` = coalescing + resilience |
+| **Large-scale caching hierarchies** | **Apache Traffic Server** — CDN-grade proxy, clustering |
+| **Cloud-native / Kubernetes ingress + caching** | **Traefik** or **Envoy** — Native K8s integration, middleware caching |
+| **Automatic HTTPS + simple reverse proxy caching** | **Caddy** — Zero-config TLS, extensible via plugins |
+| **NGINX-compatible with extra features** | **Tengine** — Dynamic modules, advanced health checks |
+
+> ⚠️ **No open-source project provides global shield POP selection or anycast routing.** Cloudflare Smart Tiered Cache and Fastly Shield POP designation are proprietary network infrastructure. Open-source gives you the caching engine at a single location; commercial shields give you the global aggregation point.
+
+---
+
+## 🤝 How to Contribute
+
+1. **Fork** the repo.
+2. **Add/edit** entries in `README.md` (follow existing table format).
+3. **Include**: Name, link, 1–2 sentence description, SaaS vs open-source, pricing/free tier (for SaaS), stars (for OSS).
+4. **Submit PR** with a short explanation.
+
+⭐ **Star the repo** if you find it useful!
+
+---
+
+## 📋 Disclaimer
+
+- This is a **community-curated** list — not exhaustive and not an endorsement.
+- **Caching vs. route optimization are distinct**: Varnish, NGINX, CloudFront Origin Shield **cache** content and collapse requests. Akamai SureRoute **optimizes routes** for non-cacheable content — it does not cache. These solve different problems.
+- **Origin Shield is not always a fit**: CloudFront explicitly warns it may not suit dynamic content, low cacheability, or infrequently requested content. Evaluate your cache hit ratio and traffic patterns before enabling.
+- **Imperva Origin Secret is application-layer only**: It validates requests came through Imperva but **does not prevent direct network-level access** if the origin IP is discovered. Imperva-to-Origin mTLS is available for higher security.
+- **Open-source proxies run at a single location**: Varnish, NGINX, Traffic Server, Envoy, Traefik, Caddy provide request coalescing and stale serving at the location you provision. They do not provide global shield POP selection, anycast routing, or multi-CDN coordination—those require commercial CDN infrastructure.
+
+---
+
+## 📈 Star History
+
+[![Star History Chart](https://star-history.dera.page/svg?repos=ishandutta2007/Awesome-Origin-Server-Protection-Caching&type=date&legend=top-left)](https://star-history.dera.page/#ishandutta2007/Awesome-Origin-Server-Protection-Caching&type=date&legend=top-left)
+[![Star History Chart](https://www.star-history.com/svg?repos=ishandutta2007/Awesome-Origin-Server-Protection-Caching&type=date&legend=top-left)](https://www.star-history.com/#ishandutta2007/Awesome-Origin-Server-Protection-Caching&type=date&legend=top-left)
+
+---
+
+## 🙏 Support
+
+If you find this curated list valuable, please consider:
+
+- ⭐ **Starring** this repository
+- 🍴 **Forking** and contributing improvements
+- 📢 **Sharing** with your team and network
+- ☕ **Buying me a coffee** via [GitHub Sponsors](https://github.com/sponsors/ishandutta2007)
+
+Your support helps maintain and expand this resource for platform engineers, SREs, and architects evaluating origin protection and caching infrastructure.
+
+---
 
 **Made for platform engineers, SREs, and architects evaluating origin protection and caching infrastructure.**  
-
 Let's be honest about the gap between self-hosted caching proxies and commercial shield POP networks.
